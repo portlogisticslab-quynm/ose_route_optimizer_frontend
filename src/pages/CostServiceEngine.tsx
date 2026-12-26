@@ -6,7 +6,7 @@ const BASES=['SHIPMENT','KG','TON','M3','REVENUE_TON','KM','TON_KM','CONTAINER',
 export default function CostServiceEngine(){
  const {user}=useAuth();const [rows,setRows]=useState<ServiceRule[]>([]),[q,setQ]=useState(''),[dialog,setDialog]=useState<ServiceRule|null|undefined>(undefined),[form,setForm]=useState<any>({}),[msg,setMsg]=useState('');
  const load=()=>api<ServiceRule[]>('/api/master/services').then(setRows).catch((e:any)=>setMsg(e.message));useEffect(()=>{load()},[]);
- const canEdit=['instructor','admin'].includes(user.role),canDelete=user.role==='admin';
+ const canEdit=user.role!=='viewer',canDelete=user.role==='admin';
  function open(x?:ServiceRule){setDialog(x||null);setForm(x?{...x}:{id:'',name:'',category:'Logistics',context:'transshipment',node_type:'any',transition:'any',requirement:'recommended',basis:'SHIPMENT',default_rate:0,currency:'USD',cargo:'all',equipment_category:'any',trade_scope:'all',reason:''})}
  async function save(){try{const edit=!!dialog;const body={...form,id:form.id||null,default_rate:+form.default_rate};await api('/api/master/services'+(edit?`/${(dialog as ServiceRule).id}`:''),{method:edit?'PUT':'POST',body:JSON.stringify(body)});setDialog(undefined);setMsg(`${edit?'Updated':'Added'} service rule.`);load()}catch(e:any){setMsg(e.message)}}
  async function del(id:string){if(!confirm(`Delete Service Rule ${id}?`))return;try{await api(`/api/master/services/${id}`,{method:'DELETE'});setMsg(`Deleted ${id}.`);load()}catch(e:any){setMsg(e.message)}}
